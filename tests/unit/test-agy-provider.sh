@@ -696,8 +696,6 @@ test_agy_catalog_lookup_timeout() {
     cat > "$tmp_bin/agy" <<'MOCK_AGY'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "models" ]]; then
-    # exec: the stall must be the process `timeout` signals. The runner's timeout (uutils coreutils on
-    # ubuntu-latest) signals only its direct child, so a forked `sleep` would outlive it and hold the pipe.
     exec sleep 3
     printf '%s\t%s\n' 'gemini-3.5-flash-low' 'Gemini 3.5 Flash (Low)'
 fi
@@ -953,7 +951,7 @@ test_agy_doctor_version_probe_is_bounded() {
 #!/usr/bin/env bash
 case "${1:-}" in
     --version)
-        exec sleep 5  # exec: see the catalog test above (uutils timeout signals only its direct child)
+        exec sleep 5
         exit 0
         ;;
     models)
