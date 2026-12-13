@@ -15,6 +15,7 @@
 
 ## ✨ 功能
 
+- 🧭 **Claude-native first, Octopus for escalation** —— 一个人能解决的事先用 Claude 原生的 `/init`、`/review`、`/security-review`；要多模型意见、对抗式审查或更严格的多 LLM 流程时再用 Octopus（上游的定位原文）
 - 🐙 **多模型编排** —— Codex / Antigravity / Copilot / Qwen / Ollama / Perplexity / OpenRouter / OrcaRouter / OpenCode / Grok 十种外部 provider，外加宿主本身
 - 🗳️ **共识门禁** —— 多模型意见分歧时用 75% 共识阈值挡在交付前
 - 🧠 **跨会话记忆** —— 整合 claude-mem / agentmemory，决策与研究跨 session 存活
@@ -137,6 +138,7 @@ only the dsh plugin seams are adapted.
 
 ## ✨ Features
 
+- 🧭 **Claude-native first, Octopus for escalation** — use Claude-native `/init`, `/review` and `/security-review` when Claude is enough; use Octopus for multiple model opinions, adversarial review or stricter multi-LLM workflows (upstream's positioning)
 - 🐙 **Multi-model orchestration** — Codex / Antigravity / Copilot / Qwen / Ollama / Perplexity / OpenRouter / OrcaRouter / OpenCode / Grok plus the host seat
 - 🗳️ **Consensus gates** — a 75% consensus threshold flags disagreements before they ship
 - 🧠 **Cross-session memory** — integrates [claude-mem](https://github.com/thedotmack/claude-mem) and [agentmemory](https://github.com/rohitg00/agentmemory)
