@@ -43,7 +43,7 @@ Every upstream file is copied byte-identical. This repo's own files — the dsh 
 
 ### Port-adapted upstream files
 
-Three upstream files are adapted from byte-identical, for reasons the playbook
+Four upstream files are adapted from byte-identical, for reasons the playbook
 requires documenting:
 
 - `tests/unit/test-github-work-queue-hook.sh` — the hook under test only fires
@@ -58,6 +58,13 @@ requires documenting:
   on any checkout once the snapshot ages out (committed 2026-05-23, failing since 2026-08-21). The
   port runs them against a copy of the plugin tree whose snapshot date is "now"
   (`fresh_benchmark_plugin_root`). The library and the data file are byte-identical.
+- `tests/unit/test-agy-provider.sh` — two tests (`agy model validation bounds a stalled catalog lookup`,
+  `AGY live doctor bounds a stalled version lookup`) mock a stalled `agy` with a shell script that forks
+  `sleep`. GitHub's `ubuntu-latest` ships uutils coreutils' `timeout` (0.10.0), which signals only its
+  direct child, so the forked `sleep` outlives it and holds the output pipe open for the full stall
+  (observed: rc=1 elapsed=3s / 5s in CI run 49066452276). The mocks now `exec sleep`, so the process
+  `timeout` signals is the stalled one. `scripts/lib/providers.sh` and `model-resolver.sh` are
+  byte-identical.
 - `README.md` — replaced by the port's own bilingual README (per
   cn-repo-conventions). The upstream suites run by `npm test` (smoke, unit)
   assert that the README documents upstream's product facts (version badge,
