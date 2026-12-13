@@ -71,6 +71,22 @@ load_council_lib() {
     source "$lib"
 }
 
+# The committed benchmark snapshot ages out after 90 days (scripts/lib/benchmark-routing.sh), which
+# turns every test that expects benchmark signals into a calendar time bomb. Port adaptation: run those
+# tests against a copy of the plugin tree whose snapshot date is "now".
+fresh_benchmark_plugin_root() {
+    local dir="$1" root="$1/plugin-root" entry
+    mkdir -p "$root"
+    for entry in "$PROJECT_ROOT"/* "$PROJECT_ROOT"/.[!.]*; do
+        [[ -e "$entry" && "$(basename "$entry")" != "data" ]] && ln -s "$entry" "$root/$(basename "$entry")"
+    done
+    cp -R "$PROJECT_ROOT/data" "$root/data"
+    jq --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '.snapshot_generated_at = $now' \
+        "$PROJECT_ROOT/data/benchmarks/bullshitbench-v2-manifest.json" \
+        > "$root/data/benchmarks/bullshitbench-v2-manifest.json"
+    printf '%s\n' "$root"
+}
+
 prepare_cached_quick_dry_run() {
     [[ -f "$CACHED_COUNCIL_QUICK_DRY_RUN_SUMMARY" ]] && return 0
     local tmp_dir
@@ -238,10 +254,13 @@ test_council_dry_run_loads_fresh_benchmark_snapshot() {
     local tmp_dir
     tmp_dir="$(mktemp -d "$TEST_TMP_DIR/council-benchmark.XXXXXX")"
 
-    council_run --dry-run --benchmark auto --output-dir "$tmp_dir" "Should we use Redis?"
+    local fixture_root
+    fixture_root="$(fresh_benchmark_plugin_root "$tmp_dir")"
+
+    PLUGIN_DIR="$fixture_root" council_run --dry-run --benchmark auto --output-dir "$tmp_dir/out" "Should we use Redis?"
 
     local summary
-    summary="$(find "$tmp_dir" -name summary.json -type f | head -1)"
+    summary="$(find "$tmp_dir/out" -name summary.json -type f | head -1)"
     [[ -n "$summary" ]] || { test_fail "summary.json not written"; return 1; }
 
     if jq -e '.benchmark.used == true and (.benchmark.freshness_days | type == "number")' "$summary" >/dev/null; then
@@ -366,11 +385,13 @@ test_council_scores_roster_with_benchmark_signal() {
     local tmp_dir
     tmp_dir="$(mktemp -d "$TEST_TMP_DIR/council-score.XXXXXX")"
 
-    OCTOPUS_COUNCIL_PROVIDER_FIXTURE='claude:available,codex:available,agy:available' \
-        council_run --dry-run --depth quick --output-dir "$tmp_dir" "Review auth"
+    local fixture_root
+    fixture_root="$(fresh_benchmark_plugin_root "$tmp_dir")"
+    PLUGIN_DIR="$fixture_root" OCTOPUS_COUNCIL_PROVIDER_FIXTURE='claude:available,codex:available,agy:available' \
+        council_run --dry-run --depth quick --output-dir "$tmp_dir/out" "Review auth"
 
     local summary
-    summary="$(find "$tmp_dir" -name summary.json -type f | head -1)"
+    summary="$(find "$tmp_dir/out" -name summary.json -type f | head -1)"
     [[ -n "$summary" ]] || { test_fail "summary.json not written"; return 1; }
 
     if jq -e '

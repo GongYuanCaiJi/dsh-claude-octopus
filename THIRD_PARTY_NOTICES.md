@@ -43,7 +43,7 @@ Every upstream file is copied byte-identical. This repo's own files — the dsh 
 
 ### Port-adapted upstream files
 
-Two upstream files are adapted from byte-identical, for reasons the playbook
+Three upstream files are adapted from byte-identical, for reasons the playbook
 requires documenting:
 
 - `tests/unit/test-github-work-queue-hook.sh` — the hook under test only fires
@@ -52,6 +52,12 @@ requires documenting:
   matches, so the test registers a temporary `octo-test-upstream` remote for
   the duration of its two hook executions and removes it after. The hook
   itself (`hooks/github-work-queue-watch.sh`) is byte-identical.
+- `tests/unit/test-council-command.sh` — two tests (`Council dry-run loads fresh benchmark
+  snapshot`, `Council roster has normalized scores and benchmark signals`) need the committed
+  benchmark snapshot to be younger than 90 days (`scripts/lib/benchmark-routing.sh`), so they fail
+  on any checkout once the snapshot ages out (committed 2026-05-23, failing since 2026-08-21). The
+  port runs them against a copy of the plugin tree whose snapshot date is "now"
+  (`fresh_benchmark_plugin_root`). The library and the data file are byte-identical.
 - `README.md` — replaced by the port's own bilingual README (per
   cn-repo-conventions). The upstream suites run by `npm test` (smoke, unit)
   assert that the README documents upstream's product facts (version badge,
