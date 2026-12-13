@@ -71,9 +71,6 @@ load_council_lib() {
     source "$lib"
 }
 
-# The committed benchmark snapshot ages out after 90 days (scripts/lib/benchmark-routing.sh), which
-# turns every test that expects benchmark signals into a calendar time bomb. Port adaptation: run those
-# tests against a copy of the plugin tree whose snapshot date is "now".
 fresh_benchmark_plugin_root() {
     local dir="$1" root="$1/plugin-root" entry
     mkdir -p "$root"
