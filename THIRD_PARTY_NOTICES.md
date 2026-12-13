@@ -70,10 +70,11 @@ requires documenting:
   assert that the README documents upstream's product facts (version badge,
   section headings, command/skill/persona counts, agentmemory/agy mentions);
   the port README carries those facts and `npm test` stays green. The one
-  integration suite that asserts upstream README wording the port README
-  deliberately does not carry — `integration/test-native-first-docs.sh`
-  (`Claude-native first`, `Octopus for escalation`) — is not part of
-  `npm test` and fails on this port.
+  integration suite that asserts further upstream README wording —
+  `integration/test-native-first-docs.sh` (`Claude-native first`,
+  `Octopus for escalation`) — passes because the port README also carries that
+  positioning line (upstream's own wording, in both languages), so
+  `make test-integration` is green on the port.
 
 Diff either file against the pinned upstream commit to see the exact changes:
 
