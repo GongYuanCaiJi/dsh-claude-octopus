@@ -79,9 +79,9 @@ dsh plugin --profile <你的 profile> add ../dsh-claude-octopus
 <summary>移植说明（对上游 <code>nyldn/claude-octopus@5d7ac6b6</code>）</summary>
 
 **逐字保留**：`scripts/`、`commands/`、`skills/`、`agents/`、`hooks/`、`config/`、
-`docs/`、`mcp-server/`、`openclaw/` 等 1168 个上游文件逐字未改（上游共 1174 个；
+`docs/`、`mcp-server/`、`openclaw/` 等 1167 个上游文件逐字未改（上游共 1174 个；
 `README.md`、`package.json`、`LICENSE`、`.gitignore` 为移植自有版本，
-`tests/unit/test-github-work-queue-hook.sh`、`tests/unit/test-council-command.sh` 为已申明的适配），`cmp` 可验
+`tests/unit/test-github-work-queue-hook.sh`、`tests/unit/test-council-command.sh`、`tests/unit/test-agy-provider.sh` 为已申明的适配），`cmp` 可验
 （[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) 钉住了上游 commit 与逐字文件 SHA-256）。
 
 **新增的只有 dsh 接缝**（上游没有对应物）：
