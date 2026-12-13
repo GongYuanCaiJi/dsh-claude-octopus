@@ -1,0 +1,23 @@
+name: zz-debug
+on:
+  pull_request:
+jobs:
+  agy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: info
+        run: |
+          which timeout setsid perl gtimeout || true
+          timeout --version | head -1
+          bash --version | head -1
+          nproc
+      - name: run agy test alone
+        run: bash tests/unit/test-agy-provider.sh 2>&1 | grep -aE "Passed:|Failed:|•" || true
+      - name: catalog probe by hand
+        run: |
+          mkdir -p /tmp/bin; printf '#!/usr/bin/env bash\nif [[ "${1:-}" == "models" ]]; then sleep 3; echo foo; fi\n' > /tmp/bin/agy; chmod +x /tmp/bin/agy
+          export PATH=/tmp/bin:$PATH
+          s=$(date +%s.%N); out="$(timeout -s KILL 1 agy models </dev/null 2>/dev/null)"; rc=$?; e=$(date +%s.%N); echo "rc=$rc out='$out' elapsed=$(echo "$e - $s" | bc)"
+          source scripts/lib/model-resolver.sh
+          s=$(date +%s.%N); OCTOPUS_AGY_MODELS_TIMEOUT=1 validate_agy_model_name gemini-3.5-flash-low 2>&1 | tail -3; echo "rc=${PIPESTATUS[0]}"; e=$(date +%s.%N); echo "elapsed=$(echo "$e - $s" | bc)"
